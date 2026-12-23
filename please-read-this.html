@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Letter for Kim</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 30px 16px;
+      color: #4a4545;
+      background: #f3e9e3;
+      font-family: Georgia, "Times New Roman", serif;
+        overflow-x: hidden;
+    }
+
+      .mail-layout {
+        width: min(680px, 100%);
+      }
+
+      .envelope-stage {
+        min-height: 480px;
+        display: grid;
+        place-items: center;
+        transition: min-height 0.7s ease, opacity 0.5s ease, transform 0.7s ease;
+      }
+
+      .envelope-stage.opened {
+        min-height: 0;
+        height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(-30px) scale(0.9);
+        pointer-events: none;
+      }
+
+      .envelope-wrap {
+        display: grid;
+        justify-items: center;
+        gap: 24px;
+      }
+
+      .envelope {
+        position: relative;
+        width: min(380px, 88vw);
+        height: 250px;
+        cursor: pointer;
+        filter: drop-shadow(0 18px 20px rgba(91, 67, 58, 0.18));
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .envelope-back {
+        position: absolute;
+        inset: 0;
+        border-radius: 8px;
+        border: 2px solid #d8a0aa;
+        background:
+          radial-gradient(circle at 12% 20%, #c98b98 0 3px, transparent 4px),
+          radial-gradient(circle at 88% 70%, #c98b98 0 3px, transparent 4px),
+          linear-gradient(145deg, #f9dfdf, #dda4ad);
+        background-size: 56px 56px, 64px 64px, auto;
+      }
+
+      .envelope-back::before,
+      .envelope-back::after {
+        position: absolute;
+        z-index: 6;
+        color: #b86e7b;
+        font-size: 24px;
+        content: "❧";
+      }
+
+      .envelope-back::before {
+        left: 18px;
+        bottom: 18px;
+        transform: rotate(-20deg);
+      }
+
+      .envelope-back::after {
+        right: 18px;
+        top: 18px;
+        transform: scaleX(-1) rotate(-20deg);
+      }
+
+      .letter-preview {
+        position: absolute;
+        z-index: 1;
+        left: 8%;
+        top: 18px;
+        width: 84%;
+        height: 210px;
+        border-radius: 4px;
+        background:
+          repeating-linear-gradient(transparent 0 24px, rgba(173, 133, 126, 0.12) 24px 25px),
+          #fffdf8;
+        transition: transform 0.8s cubic-bezier(.2, .8, .2, 1);
+      }
+
+      .envelope-front {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        overflow: hidden;
+        border-radius: 8px;
+      }
+
+      .envelope-front::before,
+      .envelope-front::after {
+        position: absolute;
+        content: "";
+        inset: 0;
+      }
+
+      .envelope-front::before {
+        border: 1px solid rgba(170, 101, 115, 0.28);
+        background:
+          radial-gradient(circle at 18% 82%, rgba(184, 110, 123, 0.42) 0 2px, transparent 3px),
+          linear-gradient(145deg, #f1c4cb, #d99aa5);
+        clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+      }
+
+      .envelope-front::after {
+        border: 1px solid rgba(170, 101, 115, 0.22);
+        background: linear-gradient(145deg, #f8d7da, #dca0aa);
+        clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+      }
+
+      .envelope-flap {
+        position: absolute;
+        z-index: 4;
+        inset: 0 0 auto;
+        height: 62%;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid rgba(170, 101, 115, 0.28);
+        background: linear-gradient(150deg, #f9dcdf, #dfa4ad);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        transform-origin: 50% 0;
+        transition: transform 0.65s ease, opacity 0.35s ease;
+      }
+
+      .seal {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        top: 46%;
+        width: 64px;
+        height: 64px;
+        display: grid;
+        place-items: center;
+        border: 3px solid #f8dce1;
+        border-radius: 50%;
+        color: #fffdf8;
+        background:
+          radial-gradient(circle at 50% 50%, #df9aaa 0 3px, transparent 4px),
+          #b85f69;
+        box-shadow:
+          0 5px 12px rgba(100, 52, 56, 0.25),
+          inset 0 0 0 4px rgba(255, 226, 231, 0.28);
+        font-size: 25px;
+        transform: translate(-50%, -50%);
+        transition: transform 0.35s ease, opacity 0.25s ease;
+      }
+
+      .open-button {
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 24px;
+        color: #fffdf8;
+        background: #a85e68;
+        box-shadow: 0 6px 0 #7e4b54;
+        font: inherit;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .open-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 0 #7e4b54;
+      }
+
+      .open-button:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #7e4b54;
+      }
+
+      .envelope-wrap.opening .envelope-flap {
+        transform: rotateX(180deg);
+        opacity: 0.75;
+      }
+
+      .envelope-wrap.opening .letter-preview {
+        transform: translateY(-55px);
+      }
+
+      .envelope-wrap.opening .seal {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.6);
+      }
+
+    .letter {
+      width: min(680px, 100%);
+      padding: clamp(32px, 8vw, 64px);
+      border: 1px solid #e4d8cf;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(
+          transparent 0 31px,
+          rgba(173, 133, 126, 0.10) 31px 32px
+        ),
+        #fffdf8;
+      box-shadow: 0 18px 50px rgba(91, 67, 58, 0.15);
+    }
+
+    .letter-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: grid-template-rows 0.8s cubic-bezier(.2, .8, .2, 1),
+                  opacity 0.6s ease,
+                  transform 0.8s ease;
+    }
+
+    .letter-wrap.visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-clip {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      color: #c96b76;
+      font-size: 28px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 12px 0 28px;
+      color: #a85e68;
+      font-size: clamp(38px, 8vw, 58px);
+      font-weight: normal;
+      text-align: center;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: clamp(16px, 3vw, 18px);
+      line-height: 1.85;
+    }
+
+    .signoff {
+      margin-top: 28px;
+      color: #a85e68;
+      font-style: italic;
+      text-align: right;
+    }
+
+    .petal {
+      position: fixed;
+      z-index: 10;
+      top: -30px;
+      width: 12px;
+      height: 18px;
+      border-radius: 80% 20% 70% 30%;
+      background: #e39aab;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(540deg);
+        opacity: 0.2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px 10px; }
+      .letter { padding: 28px 24px; }
+      p { line-height: 1.7; }
+      .envelope-stage { min-height: 420px; }
+      .envelope { height: 210px; }
+      .letter-preview { height: 178px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="mail-layout">
+    <section class="envelope-stage" id="envelopeStage" aria-label="Sealed letter for Kim">
+      <div class="envelope-wrap" id="envelopeWrap">
+        <div class="envelope" aria-hidden="true">
+          <div class="envelope-back"></div>
+          <div class="letter-preview"></div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="seal">❀</div>
+        </div>
+        <button class="open-button" id="openButton" type="button" aria-expanded="false" aria-controls="letterWrap">
+          Open my letter
+        </button>
+      </div>
+    </section>
+
+    <div class="letter-wrap" id="letterWrap" aria-hidden="true">
+      <div class="letter-clip">
+        <article class="letter">
+          <div class="heart">❤️</div>
+          <h1>Hi pooo Kim</h1>
+
+          <p>Ilang araw na tayong hindi nag-uusap and honestly, miss na miss na kita. Sana okay ka lang ngayon, sana maayos ang lagay mo, and please always take care of yourself ha? Huwag kang magpapagutom, kumain ka sa tamang oras and mag-ingat ka palagi.</p>
+
+          <p>Sana makausap na ulit kita kasi namimiss na talaga kita. Pero kung ayaw mo muna akong kausapin or you need some space, sabihin mo lang po. Hindi naman kita kukulitin kung ayaw mo muna, gusto ko lang malaman kung ano ba talaga. Kasi these past few days, ang dami ko nang iniisip. Nag-o-overthink ako kung kumusta ka na ba, okay ka lang ba, may problema ka ba, or ayaw mo muna talaga sa akin.</p>
+
+          <p>Sana naman sabihin mo sa akin kung may problema, kasi willing naman akong makinig. Hindi mo kailangang sarilinin lahat. Kung may nagawa akong mali, sabihin mo lang din sa akin para maintindihan ko. Mas gusto ko yung honest tayo sa isa't isa kaysa bigla na lang tayong hindi mag-uusap nang walang explanation.</p>
+
+          <p>Hindi naman ako galit sa'yo, nag-aalala lang talaga ako and miss na miss na kita. I hope you're doing okay. Sana makapag-usap na tayo ulit kapag ready ka na. Ingat ka palagi ha? Please don't forget to take care of yourself. ❤️</p>
+
+          <p class="signoff">Miss na miss kita.</p>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const envelopeStage = document.getElementById("envelopeStage");
+    const envelopeWrap = document.getElementById("envelopeWrap");
+    const openButton = document.getElementById("openButton");
+    const letterWrap = document.getElementById("letterWrap");
+
+    openButton.addEventListener("click", () => {
+      openButton.disabled = true;
+      openButton.setAttribute("aria-expanded", "true");
+      openButton.textContent = "Opening...";
+      envelopeWrap.classList.add("opening");
+
+      window.setTimeout(() => {
+        letterWrap.classList.add("visible");
+        letterWrap.setAttribute("aria-hidden", "false");
+        envelopeStage.classList.add("opened");
+        envelopeStage.setAttribute("aria-hidden", "true");
+        addPetals();
+      }, 650);
+    });
+
+    function addPetals() {
+      for (let i = 0; i < 18; i += 1) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.animationDuration = `${3 + Math.random() * 3}s`;
+        petal.style.animationDelay = `${Math.random() * 0.8}s`;
+        petal.style.setProperty("--drift", `${(Math.random() - 0.5) * 180}px`);
+        document.body.appendChild(petal);
+        petal.addEventListener("animationend", () => petal.remove(), { once: true });
+      }
+    }
+  </script>
+</body>
+</html>
